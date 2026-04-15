@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>EasyStay - Booking Hotel Wisata</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#4361ee" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="EasyStay" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f0f4f8;--card:#fff;--text:#1a1a2e;--sub:#555;
+  --primary:#4361ee;--primary-dark:#3a0ca3;--accent:#f72585;
+  --success:#06d6a0;--danger:#ef233c;--border:#dde1e7;
+  --shadow:0 8px 32px rgba(67,97,238,.12);
+  --input-bg:#f8f9ff;--badge:#e8edff;--badge-text:#4361ee;
+}
+body.dark{
+  --bg:#0d1117;--card:#161b22;--text:#e6edf3;--sub:#8b949e;
+  --border:#30363d;--shadow:0 8px 32px rgba(0,0,0,.5);
+  --input-bg:#21262d;--badge:#1f2d5a;--badge-text:#79b8ff;
+}
+body{
+  font-family:'Segoe UI',system-ui,sans-serif;
+  background:var(--bg);color:var(--text);
+  min-height:100vh;transition:background .3s,color .3s;
+}
+
+/* NAV */
+nav{
+  background:var(--primary);color:#fff;
+  padding:14px 24px;display:flex;align-items:center;
+  justify-content:space-between;position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 12px rgba(67,97,238,.3);
+}
+.nav-brand{font-size:1.4rem;font-weight:800;letter-spacing:-0.5px}
+.nav-brand span{color:#f72585}
+.nav-right{display:flex;align-items:center;gap:12px}
+#darkToggle{
+  background:rgba(255,255,255,.15);border:none;color:#fff;
+  padding:7px 14px;border-radius:20px;cursor:pointer;font-size:.85rem;
+  transition:background .2s;
+}
+#darkToggle:hover{background:rgba(255,255,255,.25)}
+#navUser{font-size:.9rem;opacity:.9}
+
+/* MAIN */
+main{
+  max-width:520px;margin:0 auto;padding:32px 16px 60px;
+}
+
+/* CARD */
+.card{
+  background:var(--card);border-radius:16px;
+  box-shadow:var(--shadow);padding:32px;
+  border:1px solid var(--border);
+}
+
+/* HERO */
+.hero{text-align:center;margin-bottom:28px}
+.hero-icon{font-size:3rem;margin-bottom:8px}
+.hero h1{font-size:1.8rem;font-weight:800;color:var(--primary)}
+.hero p{color:var(--sub);margin-top:6px;font-size:.95rem}
+
+/* FORM */
+.form-group{margin-bottom:18px}
+label{display:block;font-size:.85rem;font-weight:600;margin-bottom:6px;color:var(--sub)}
+input,select{
+  width:100%;padding:12px 14px;
+  border:2px solid var(--border);border-radius:10px;
+  font-size:.95rem;background:var(--input-bg);color:var(--text);
+  transition:border-color .2s,box-shadow .2s;outline:none;
+}
+input:focus,select:focus{
+  border-color:var(--primary);
+  box-shadow:0 0 0 3px rgba(67,97,238,.15);
+}
+.date-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* HOTEL CARDS */
+.hotel-grid{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+.hotel-card{
+  border:2px solid var(--border);border-radius:12px;
+  padding:14px 16px;cursor:pointer;transition:all .2s;
+  display:flex;align-items:center;gap:14px;
+  background:var(--input-bg);
+}
+.hotel-card:hover{border-color:var(--primary);background:var(--badge)}
+.hotel-card.selected{border-color:var(--primary);background:var(--badge);box-shadow:0 0 0 3px rgba(67,97,238,.15)}
+.hotel-icon{font-size:2rem}
+.hotel-info{flex:1}
+.hotel-name{font-weight:700;font-size:.95rem}
+.hotel-stars{font-size:.8rem;margin:2px 0}
+.hotel-price{
+  font-weight:800;color:var(--primary);font-size:.95rem;
+  background:var(--badge);color:var(--badge-text);
+  padding:4px 10px;border-radius:20px;font-size:.8rem;white-space:nowrap;
+}
+
+/* KAMAR GRID */
+.kamar-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.kamar-btn{
+  border:2px solid var(--border);border-radius:10px;
+  padding:10px 6px;text-align:center;cursor:pointer;
+  background:var(--input-bg);color:var(--text);
+  font-size:.85rem;font-weight:600;transition:all .2s;
+}
+.kamar-btn:hover{border-color:var(--primary)}
+.kamar-btn.selected{border-color:var(--primary);background:var(--badge);color:var(--badge-text)}
+
+/* PRICE PREVIEW */
+.price-preview{
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff;border-radius:12px;padding:16px 20px;
+  margin-bottom:18px;display:none;
+}
+.price-preview.show{display:block}
+.price-preview .label{font-size:.8rem;opacity:.8}
+.price-preview .amount{font-size:1.6rem;font-weight:800;margin-top:4px}
+.price-preview .detail{font-size:.8rem;opacity:.8;margin-top:4px}
+
+/* BUTTONS */
+.btn{
+  width:100%;padding:13px;border:none;border-radius:10px;
+  font-size:1rem;font-weight:700;cursor:pointer;transition:all .2s;
+}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark);transform:translateY(-1px)}
+.btn-danger{background:var(--danger);color:#fff;margin-top:10px}
+.btn-danger:hover{background:#c1121f}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#05b386}
+.btn-outline{
+  background:transparent;border:2px solid var(--border);
+  color:var(--text);margin-top:10px;
+}
+.btn-outline:hover{border-color:var(--primary);color:var(--primary)}
+
+/* ALERT */
+.alert{
+  padding:10px 14px;border-radius:8px;font-size:.88rem;
+  font-weight:600;margin-top:12px;display:none;
+}
+.alert.show{display:block}
+.alert-error{background:#fde8ec;color:#c1121f;border:1px solid #f5c2cb}
+.alert-success{background:#d8f3ea;color:#0a7c5c;border:1px solid #a8e6cf}
+body.dark .alert-error{background:#3d1a1f;color:#ff6b7a;border-color:#5c2530}
+body.dark .alert-success{background:#0d2e24;color:#4ecca3;border-color:#1a5c44}
+
+/* STRUK */
+.struk-header{
+  background:linear-gradient(135deg,var(--primary),var(--primary-dark));
+  color:#fff;border-radius:12px;padding:20px;text-align:center;margin-bottom:20px;
+}
+.struk-header .icon{font-size:2.5rem}
+.struk-header h3{font-size:1.2rem;font-weight:800;margin-top:8px}
+.struk-header p{font-size:.85rem;opacity:.8;margin-top:4px}
+.struk-row{
+  display:flex;justify-content:space-between;align-items:center;
+  padding:10px 0;border-bottom:1px dashed var(--border);font-size:.9rem;
+}
+.struk-row:last-child{border-bottom:none}
+.struk-row .key{color:var(--sub)}
+.struk-row .val{font-weight:600;text-align:right}
+.struk-total{
+  background:var(--badge);border-radius:10px;padding:14px 16px;
+  display:flex;justify-content:space-between;align-items:center;
+  margin-top:16px;
+}
+.struk-total .key{font-weight:700;color:var(--badge-text)}
+.struk-total .val{font-size:1.3rem;font-weight:800;color:var(--primary)}
+.booking-id{
+  text-align:center;font-size:.75rem;color:var(--sub);
+  margin-top:12px;padding-top:12px;border-top:1px dashed var(--border);
+}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:20px 0}
+
+/* SECTION TITLE */
+.section-title{font-size:.8rem;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+
+@media(max-width:480px){
+  .card{padding:20px}
+  .date-row{grid-template-columns:1fr}
+  .kamar-grid{grid-template-columns:repeat(3,1fr)}
+}
+@media print{
+  nav,#backBtn,#printBtn,#darkToggle{display:none!important}
+  body{background:#fff!important;color:#000!important}
+  .card{box-shadow:none!important;border:none!important}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Easy<span>Stay</span></div>
+  <div class="nav-right">
+    <span id="navUser"></span>
+    <button id="installBtn" style="display:none;background:rgba(247,37,133,.85);border:none;color:#fff;padding:7px 14px;border-radius:20px;cursor:pointer;font-size:.85rem;">📲 Install</button>
+    <button id="darkToggle">🌙 Dark</button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- LOGIN -->
+  <div id="loginSection">
+    <div class="card">
+      <div class="hero">
+        <div class="hero-icon">🏨</div>
+        <h1>EasyStay</h1>
+        <p>Booking hotel wisata cepat &amp; praktis</p>
+      </div>
+      <div class="form-group">
+        <label for="usernameInput">Nama Lengkap</label>
+        <input type="text" id="usernameInput" placeholder="Masukkan nama Anda..." autocomplete="off" />
+      </div>
+      <button class="btn btn-primary" id="loginBtn">Masuk &rarr;</button>
+      <div class="alert alert-error" id="loginError"></div>
+    </div>
+  </div>
+
+  <!-- BOOKING -->
+  <div id="bookingSection" style="display:none">
+    <div class="card">
+      <div class="hero">
+        <div class="hero-icon">🛎️</div>
+        <h1 id="greetText">Halo!</h1>
+        <p>Pilih hotel dan lengkapi data pemesanan</p>
+      </div>
+
+      <div class="section-title">Pilih Hotel</div>
+      <div class="hotel-grid" id="hotelGrid">
+        <div class="hotel-card" data-price="200000" data-name="Hotel Melati" data-stars="⭐⭐" data-icon="🌸">
+          <div class="hotel-icon">🌸</div>
+          <div class="hotel-info">
+            <div class="hotel-name">Hotel Melati</div>
+            <div class="hotel-stars">⭐⭐ Bintang 2</div>
+          </div>
+          <div class="hotel-price">Rp 200.000/malam</div>
+        </div>
+        <div class="hotel-card" data-price="350000" data-name="Hotel Bintang 3" data-stars="⭐⭐⭐" data-icon="🏩">
+          <div class="hotel-icon">🏩</div>
+          <div class="hotel-info">
+            <div class="hotel-name">Hotel Bintang 3</div>
+            <div class="hotel-stars">⭐⭐⭐ Bintang 3</div>
+          </div>
+          <div class="hotel-price">Rp 350.000/malam</div>
+        </div>
+        <div class="hotel-card" data-price="500000" data-name="Hotel Bintang 5" data-stars="⭐⭐⭐⭐⭐" data-icon="🏰">
+          <div class="hotel-icon">🏰</div>
+          <div class="hotel-info">
+            <div class="hotel-name">Hotel Bintang 5</div>
+            <div class="hotel-stars">⭐⭐⭐⭐⭐ Bintang 5</div>
+          </div>
+          <div class="hotel-price">Rp 500.000/malam</div>
+        </div>
+      </div>
+
+      <div class="section-title">Pilih Nomor Kamar</div>
+      <div class="kamar-grid" id="kamarGrid">
+        <div class="kamar-btn" data-kamar="101">101</div>
+        <div class="kamar-btn" data-kamar="102">102</div>
+        <div class="kamar-btn" data-kamar="103">103</div>
+        <div class="kamar-btn" data-kamar="201">201</div>
+        <div class="kamar-btn" data-kamar="202">202</div>
+        <div class="kamar-btn" data-kamar="203">203</div>
+      </div>
+
+      <div class="section-title">Tanggal Menginap</div>
+      <div class="date-row">
+        <div class="form-group">
+          <label for="checkinInput">Check-in</label>
+          <input type="date" id="checkinInput" />
+        </div>
+        <div class="form-group">
+          <label for="checkoutInput">Check-out</label>
+          <input type="date" id="checkoutInput" />
+        </div>
+      </div>
+
+      <div class="price-preview" id="pricePreview">
+        <div class="label">Estimasi Total Pembayaran</div>
+        <div class="amount" id="previewAmount">Rp 0</div>
+        <div class="detail" id="previewDetail"></div>
+      </div>
+
+      <button class="btn btn-primary" id="bookingBtn">Pesan Sekarang</button>
+      <button class="btn btn-danger" id="logoutBtn">Keluar</button>
+      <div class="alert alert-error" id="bookingError"></div>
+    </div>
+  </div>
+
+  <!-- STRUK -->
+  <div id="strukSection" style="display:none">
+    <div class="card">
+      <div class="struk-header">
+        <div class="icon">✅</div>
+        <h3>Pemesanan Berhasil!</h3>
+        <p>Struk pemesanan Anda</p>
+      </div>
+
+      <div id="strukContent"></div>
+
+      <div class="divider"></div>
+      <button class="btn btn-success" id="printBtn">🖨️ Cetak Struk</button>
+      <button class="btn btn-outline" id="backBtn">← Kembali</button>
+    </div>
+  </div>
+
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+
+// State
+let state = { user: '', hotel: null, kamar: null };
+
+// Dark mode
+const darkToggle = $('darkToggle');
+const saved = localStorage.getItem('easystay-dark');
+if (saved === '1') { document.body.classList.add('dark'); darkToggle.textContent = '☀️ Light'; }
+darkToggle.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  darkToggle.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+  localStorage.setItem('easystay-dark', isDark ? '1' : '0');
+});
+
+// Show/hide sections
+function show(id) {
+  ['loginSection','bookingSection','strukSection'].forEach(s => $(s).style.display = s === id ? 'block' : 'none');
+}
+
+// Alert helpers
+function showAlert(el, msg) { el.textContent = msg; el.classList.add('show'); }
+function hideAlert(el) { el.classList.remove('show'); }
+
+// LOGIN
+$('loginBtn').addEventListener('click', doLogin);
+$('usernameInput').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+function doLogin() {
+  const name = $('usernameInput').value.trim();
+  if (!name) { showAlert($('loginError'), 'Nama tidak boleh kosong!'); return; }
+  state.user = name;
+  $('greetText').textContent = `Halo, ${name} 👋`;
+  $('navUser').textContent = name;
+  $('usernameInput').value = '';
+  hideAlert($('loginError'));
+  show('bookingSection');
+  resetBooking();
+}
+
+// LOGOUT
+$('logoutBtn').addEventListener('click', () => {
+  state = { user: '', hotel: null, kamar: null };
+  $('navUser').textContent = '';
+  show('loginSection');
+});
+
+// HOTEL SELECTION
+document.querySelectorAll('.hotel-card').forEach(card => {
+  card.addEventListener('click', () => {
+    document.querySelectorAll('.hotel-card').forEach(c => c.classList.remove('selected'));
+    card.classList.add('selected');
+    state.hotel = {
+      price: parseInt(card.dataset.price),
+      name: card.dataset.name,
+      stars: card.dataset.stars,
+      icon: card.dataset.icon
+    };
+    updatePreview();
+  });
+});
+
+// KAMAR SELECTION
+document.querySelectorAll('.kamar-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.kamar-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    state.kamar = btn.dataset.kamar;
+    updatePreview();
+  });
+});
+
+// DATE CHANGE
+$('checkinInput').addEventListener('change', updatePreview);
+$('checkoutInput').addEventListener('change', updatePreview);
+
+// Set min date to today
+const today = new Date().toISOString().split('T')[0];
+$('checkinInput').min = today;
+$('checkoutInput').min = today;
+
+function updatePreview() {
+  const ci = $('checkinInput').value;
+  const co = $('checkoutInput').value;
+  if (state.hotel && ci && co && new Date(co) > new Date(ci)) {
+    const days = Math.round((new Date(co) - new Date(ci)) / 86400000);
+    const total = days * state.hotel.price;
+    $('previewAmount').textContent = 'Rp ' + total.toLocaleString('id-ID');
+    $('previewDetail').textContent = `${days} malam × Rp ${state.hotel.price.toLocaleString('id-ID')}`;
+    $('pricePreview').classList.add('show');
+  } else {
+    $('pricePreview').classList.remove('show');
+  }
+}
+
+// BOOKING
+$('bookingBtn').addEventListener('click', () => {
+  hideAlert($('bookingError'));
+  const ci = $('checkinInput').value;
+  const co = $('checkoutInput').value;
+  if (!state.hotel) { showAlert($('bookingError'), 'Pilih hotel terlebih dahulu!'); return; }
+  if (!state.kamar) { showAlert($('bookingError'), 'Pilih nomor kamar terlebih dahulu!'); return; }
+  if (!ci || !co) { showAlert($('bookingError'), 'Isi tanggal check-in dan check-out!'); return; }
+  if (new Date(co) <= new Date(ci)) { showAlert($('bookingError'), 'Tanggal check-out harus setelah check-in!'); return; }
+
+  const days = Math.round((new Date(co) - new Date(ci)) / 86400000);
+  const total = days * state.hotel.price;
+  const bookingId = 'ES-' + Date.now().toString(36).toUpperCase();
+
+  const data = {
+    id: bookingId,
+    nama: state.user,
+    hotel: state.hotel.name,
+    hotelIcon: state.hotel.icon,
+    stars: state.hotel.stars,
+    kamar: state.kamar,
+    checkin: ci,
+    checkout: co,
+    hari: days,
+    hargaPerMalam: state.hotel.price,
+    total
+  };
+
+  localStorage.setItem('easystay-booking', JSON.stringify(data));
+  renderStruk(data);
+  show('strukSection');
+});
+
+function formatDate(str) {
+  return new Date(str).toLocaleDateString('id-ID', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+}
+
+function renderStruk(d) {
+  $('strukContent').innerHTML = `
+    <div class="struk-row"><span class="key">ID Pemesanan</span><span class="val" style="font-family:monospace;color:var(--primary)">${d.id}</span></div>
+    <div class="struk-row"><span class="key">Nama Tamu</span><span class="val">${d.nama}</span></div>
+    <div class="struk-row"><span class="key">Hotel</span><span class="val">${d.hotelIcon} ${d.hotel}</span></div>
+    <div class="struk-row"><span class="key">Rating</span><span class="val">${d.stars}</span></div>
+    <div class="struk-row"><span class="key">Nomor Kamar</span><span class="val">Kamar ${d.kamar}</span></div>
+    <div class="struk-row"><span class="key">Check-in</span><span class="val">${formatDate(d.checkin)}</span></div>
+    <div class="struk-row"><span class="key">Check-out</span><span class="val">${formatDate(d.checkout)}</span></div>
+    <div class="struk-row"><span class="key">Lama Menginap</span><span class="val">${d.hari} malam</span></div>
+    <div class="struk-row"><span class="key">Harga/Malam</span><span class="val">Rp ${d.hargaPerMalam.toLocaleString('id-ID')}</span></div>
+    <div class="struk-total">
+      <span class="key">Total Pembayaran</span>
+      <span class="val">Rp ${d.total.toLocaleString('id-ID')}</span>
+    </div>
+    <div class="booking-id">Dipesan pada ${new Date().toLocaleString('id-ID')} &bull; EasyStay</div>
+  `;
+}
+
+// PRINT
+$('printBtn').addEventListener('click', () => window.print());
+
+// BACK
+$('backBtn').addEventListener('click', () => {
+  show('bookingSection');
+  resetBooking();
+});
+
+// Generate & cache icons via canvas
+(function generateIcons() {
+  function makeIcon(size) {
+    const c = document.createElement('canvas');
+    c.width = c.height = size;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, size, size);
+    g.addColorStop(0, '#4361ee'); g.addColorStop(1, '#3a0ca3');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, size, size, size * 0.2);
+    ctx.fill();
+    ctx.font = `${size * 0.5}px serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('🏨', size / 2, size / 2);
+    return c.toDataURL('image/png');
+  }
+  // Patch manifest icons with data URLs
+  try {
+    const icon192 = makeIcon(192);
+    const icon512 = makeIcon(512);
+    // Store for service worker / manifest use
+    sessionStorage.setItem('icon192', icon192);
+    sessionStorage.setItem('icon512', icon512);
+    // Dynamically update apple-touch-icon
+    document.querySelector('link[rel="apple-touch-icon"]').href = icon192;
+  } catch(e) {}
+})();
+
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js');
+  });
+}
+
+// PWA Install prompt
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  $('installBtn').style.display = 'block';
+});
+$('installBtn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') $('installBtn').style.display = 'none';
+  deferredPrompt = null;
+});
+window.addEventListener('appinstalled', () => {
+  $('installBtn').style.display = 'none';
+});
+
+function resetBooking() {
+  document.querySelectorAll('.hotel-card').forEach(c => c.classList.remove('selected'));
+  document.querySelectorAll('.kamar-btn').forEach(b => b.classList.remove('selected'));
+  $('checkinInput').value = '';
+  $('checkoutInput').value = '';
+  $('pricePreview').classList.remove('show');
+  hideAlert($('bookingError'));
+  state.hotel = null;
+  state.kamar = null;
+}
+</script>
+</body>
+</html>
